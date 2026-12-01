@@ -974,6 +974,7 @@ const cfmInstitution = (name) => {
         'SK증권': 'SK SEC',
         '전북은행': 'JEONBUK',
         'IM뱅크': 'IM',
+        'DBFI': 'DB SEC',
     };
 
     const messageInstitution = (name) => {
