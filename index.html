@@ -14,18 +14,17 @@
         <div>
           <small>INDEPENDENT DESK TOOL</small>
           <h1>FX Operations <em>Copilot</em></h1>
-          <p>QUOTE AGGREGATION · TRADE CONFIRMATION · LOCAL WORKSPACE</p>
+          <p>TRADE CONFIRMATION · SPOT MAR CONFIRMATION · LOCAL WORKSPACE</p>
         </div>
         <div class="tag">BROWSER-ONLY · NO UPLOAD</div>
       </header>
       <nav>
-        <button class="tab active" data-tab="quotes">01 / QUOTE BOARD</button
-        ><button class="tab" data-tab="ticket">02 / TRADE TICKET</button
-        ><button class="tab" data-tab="rules">03 / CORRECTION STUDIO</button>
-      <button class="tab" data-tab="spotMar">04 / SPOT MAR CONFIRMATION</button>
+        <button class="tab active" data-tab="ticket">01 / TRADE TICKET</button>
+        <button class="tab" data-tab="spotMar">02 / SPOT MAR CONFIRMATION</button>
       </nav>
       <main>
-        <section id="quotes" class="page">
+        <!-- Legacy quote controls retained for main.js initialization; not exposed in the interface. -->
+        <section id="quotes" hidden inert aria-hidden="true" style="display:none!important">
           <div class="section-head">
             <div>
               <small>01 / QUOTE AGGREGATOR</small>
@@ -107,9 +106,9 @@
           </div>
           <div class="panel fix-panel"><div class="flex"><h3>DESK FIX ASSISTANT · 오류 바로 수정</h3><span class="muted" id="fixSaved">0개 수정 규칙 저장</span></div><p class="hint">생성된 메시지가 틀리면 정확한 호가 한 줄을 보내세요. 메시지를 즉시 수정하고 같은 테너의 정정 내용을 이 브라우저에 저장합니다.</p><div id="fixMessages" class="fix-messages" role="log" aria-live="polite"></div><div class="fix-input"><textarea id="fixInput" rows="2" placeholder="예: 2m ? / -225 (ofr s)로 고쳐줘"></textarea><button class="primary" id="fixSend">수정 적용 →</button></div><p class="hint">Enter 전송 · Shift+Enter 줄바꿈 · 되돌리기 · 규칙 초기화. 이 기능은 명확한 정정 명령을 처리하며 앱의 파싱 코드를 스스로 수정하지는 않습니다.</p></div>
         </section>
-        <section id="ticket" class="page hidden">
+        <section id="ticket" class="page">
           <div class="section-head">
-            <small>02 / TRADE CONFIRMATION</small>
+            <small>01 / TRADE CONFIRMATION</small>
             <h2>체결 메시지 생성</h2>
             <p>
               구글 시트의 체결 행을 붙여넣으면 거래 정보를 자동 추출하고 최종 메시지를 완성합니다. 발송이나 실제 체결은
@@ -207,7 +206,8 @@
             </div>
           </div>
         </section>
-        <section id="rules" class="page hidden"><div class="section-head"><small>03 / USER CORRECTIONS</small><h2>Correction Studio</h2><p>왼쪽에는 원본 구글 시트, 오른쪽에는 정확한 TP 메시지를 넣으세요. 확인된 표기법을 데스크 매뉴얼로 축적할 수 있습니다.</p></div><div class="columns"><div class="panel"><h3>STEP 1 / GOOGLE SHEET · 원본 시트 붙여넣기</h3><div id="exampleSheet" class="sheet-editor" contenteditable="true" role="textbox" aria-label="정답 예시 원본 시트 붙여넣기" data-placeholder="구글 시트의 셀 범위를 그대로 복사해 붙여넣으세요"></div></div><div class="panel"><h3>STEP 2 / CORRECT MESSAGE · 정확한 최종 메시지</h3><div id="exampleAnswer" class="message-editor" contenteditable="true" role="textbox" aria-label="정확한 TP 메시지 붙여넣기" data-placeholder="정확한 TP 호가 메시지를 입력하거나 붙여넣으세요"></div></div></div><div class="panel"><button class="primary" id="saveExample">원본 + 정답 예시 저장</button><div class="notice" id="exampleStatus">동일한 시트를 다시 분석할 때 저장한 정답 메시지를 사용합니다. 데이터는 이 브라우저에만 저장됩니다.</div></div><div class="panel"><div class="flex"><h3>DESK MESSAGE MANUAL · 누적 작성 규칙</h3><span class="muted" id="manualCount"></span></div><p class="hint">원본과 정답 메시지에서 확인되는 표기 규칙을 제안합니다. 추론된 규칙은 승인 전까지 실제 메시지 생성에 자동 적용되지 않습니다.</p><div id="manualList"></div><div id="exampleList" style="display:none"></div></div><div class="panel"><h3>매뉴얼 직접 추가</h3><div class="form-grid"><label>분류<select id="manualCategory"><option>메시지 순서</option><option>비표준일물</option><option>테너 표기</option><option>수량 표기</option><option>기관명</option><option>기타</option></select></label><label>규칙 제목<input id="manualTitle" placeholder="예: 비표준일물 우선 배치"/></label></div><label>규칙 설명<textarea id="manualDetail" rows="3" placeholder="(날짜) val on/off로 쓰고 표준일물보다 위에 배치"></textarea></label><div class="actions"><button id="addManual" class="primary">매뉴얼에 추가</button></div></div></section>
+        <!-- Legacy correction controls retained for compatibility. -->
+        <section id="rules" hidden inert aria-hidden="true" style="display:none!important"><div class="section-head"><small>03 / USER CORRECTIONS</small><h2>Correction Studio</h2><p>왼쪽에는 원본 구글 시트, 오른쪽에는 정확한 TP 메시지를 넣으세요. 확인된 표기법을 데스크 매뉴얼로 축적할 수 있습니다.</p></div><div class="columns"><div class="panel"><h3>STEP 1 / GOOGLE SHEET · 원본 시트 붙여넣기</h3><div id="exampleSheet" class="sheet-editor" contenteditable="true" role="textbox" aria-label="정답 예시 원본 시트 붙여넣기" data-placeholder="구글 시트의 셀 범위를 그대로 복사해 붙여넣으세요"></div></div><div class="panel"><h3>STEP 2 / CORRECT MESSAGE · 정확한 최종 메시지</h3><div id="exampleAnswer" class="message-editor" contenteditable="true" role="textbox" aria-label="정확한 TP 메시지 붙여넣기" data-placeholder="정확한 TP 호가 메시지를 입력하거나 붙여넣으세요"></div></div></div><div class="panel"><button class="primary" id="saveExample">원본 + 정답 예시 저장</button><div class="notice" id="exampleStatus">동일한 시트를 다시 분석할 때 저장한 정답 메시지를 사용합니다. 데이터는 이 브라우저에만 저장됩니다.</div></div><div class="panel"><div class="flex"><h3>DESK MESSAGE MANUAL · 누적 작성 규칙</h3><span class="muted" id="manualCount"></span></div><p class="hint">원본과 정답 메시지에서 확인되는 표기 규칙을 제안합니다. 추론된 규칙은 승인 전까지 실제 메시지 생성에 자동 적용되지 않습니다.</p><div id="manualList"></div><div id="exampleList" style="display:none"></div></div><div class="panel"><h3>매뉴얼 직접 추가</h3><div class="form-grid"><label>분류<select id="manualCategory"><option>메시지 순서</option><option>비표준일물</option><option>테너 표기</option><option>수량 표기</option><option>기관명</option><option>기타</option></select></label><label>규칙 제목<input id="manualTitle" placeholder="예: 비표준일물 우선 배치"/></label></div><label>규칙 설명<textarea id="manualDetail" rows="3" placeholder="(날짜) val on/off로 쓰고 표준일물보다 위에 배치"></textarea></label><div class="actions"><button id="addManual" class="primary">매뉴얼에 추가</button></div></div></section>
         <section id="log" class="page hidden" style="display:none">
           <div class="section-head">
             <small>03 / TRADE LOG</small>
@@ -244,7 +244,7 @@
             </div>
           </div>
         </section>
-      <section id="spotMar" class="page hidden"><div class="section-head"><small>04 / SPOT MAR CONFIRMATION</small><h2>스팟마 체결 메시지 생성</h2></div><div class="columns"><div class="panel"><h3>STEP 1 / SPOT MAR TRADE</h3><textarea id="smPaste" rows="4" placeholder="안도  0  30  잉유"></textarea><p class="hint">딜러명 앞 또는 뒤에 *를 붙이면 해당 기관 수수료가 면제됩니다.</p><h3>STEP 2 / BASE RATE</h3><div class="form-grid"><label>기준 환율<input id="smBaseRate" type="number" step="any" placeholder="1327.00"></label><label>최종 환율<input id="smFinalRate" readonly></label><label>Value Date (T+2)<input id="smValueDate" type="date" required></label><label>자동 결제일<button type="button" id="smResetDate">T+2 날짜로 재설정</button></label><label>BUY 기관<input id="smBuyer" readonly></label><label>SELL 기관<input id="smSeller" readonly></label><label>Swap Point<input id="smPoint" readonly></label><label>USD Amount (MIO)<input id="smAmount" readonly></label><label>BUY FEE<input id="smBuyFee" readonly></label><label>SELL FEE<input id="smSellFee" readonly></label></div><div class="actions"><button class="primary" id="smGenerate">메시지 생성 →</button><button id="smClear">거래 초기화</button></div><p class="hint">한국 시간 기준 T+2 (토·일 제외). 한국 및 미국 결제 휴일은 별도 확인 후 날짜를 직접 변경하세요.</p><div class="notice" id="smStatus">거래 행과 기준 환율을 입력하세요.</div></div><div class="panel"><div class="flex"><h3>BUY / FINAL CONFIRMATION</h3><button id="smCopyBuy">메시지 복사</button></div><pre id="smBuyOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>SELL / FINAL CONFIRMATION</h3><button id="smCopySell">메시지 복사</button></div><pre id="smSellOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>BUY / TO CFM</h3><button id="smCopyBuyCfm">메시지 복사</button></div><pre id="smBuyCfmOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>SELL / TO CFM</h3><button id="smCopySellCfm">메시지 복사</button></div><pre id="smSellCfmOutput">거래 정보를 입력하세요.</pre></div></div></section>
+      <section id="spotMar" class="page hidden"><div class="section-head"><small>02 / SPOT MAR CONFIRMATION</small><h2>스팟마 체결 메시지 생성</h2></div><div class="columns"><div class="panel"><h3>STEP 1 / SPOT MAR TRADE</h3><textarea id="smPaste" rows="4" placeholder="안도  0  30  잉유"></textarea><p class="hint">딜러명 앞 또는 뒤에 *를 붙이면 해당 기관 수수료가 면제됩니다.</p><h3>STEP 2 / BASE RATE</h3><div class="form-grid"><label>기준 환율<input id="smBaseRate" type="number" step="any" placeholder="1327.00"></label><label>최종 환율<input id="smFinalRate" readonly></label><label>Value Date (T+2)<input id="smValueDate" type="date" required></label><label>자동 결제일<button type="button" id="smResetDate">T+2 날짜로 재설정</button></label><label>BUY 기관<input id="smBuyer" readonly></label><label>SELL 기관<input id="smSeller" readonly></label><label>Swap Point<input id="smPoint" readonly></label><label>USD Amount (MIO)<input id="smAmount" readonly></label><label>BUY FEE<input id="smBuyFee" readonly></label><label>SELL FEE<input id="smSellFee" readonly></label></div><div class="actions"><button class="primary" id="smGenerate">메시지 생성 →</button><button id="smClear">거래 초기화</button></div><p class="hint">한국 시간 기준 T+2 (토·일 제외). 한국 및 미국 결제 휴일은 별도 확인 후 날짜를 직접 변경하세요.</p><div class="notice" id="smStatus">거래 행과 기준 환율을 입력하세요.</div></div><div class="panel"><div class="flex"><h3>BUY / FINAL CONFIRMATION</h3><button id="smCopyBuy">메시지 복사</button></div><pre id="smBuyOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>SELL / FINAL CONFIRMATION</h3><button id="smCopySell">메시지 복사</button></div><pre id="smSellOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>BUY / TO CFM</h3><button id="smCopyBuyCfm">메시지 복사</button></div><pre id="smBuyCfmOutput">거래 정보를 입력하세요.</pre><div class="flex" style="margin-top:20px"><h3>SELL / TO CFM</h3><button id="smCopySellCfm">메시지 복사</button></div><pre id="smSellCfmOutput">거래 정보를 입력하세요.</pre></div></div></section>
       </main>
       <footer>
         교육·업무 보조용 · 공개 또는 사내 승인된 데이터만 사용하세요. 실제
