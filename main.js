@@ -1471,12 +1471,96 @@ function makeSpotMar() {
     $('smSellCfmOutput').textContent = cfmBuild(cfmB, 'SELLS', 'TO ' + cfmA);
     $('smStatus').textContent='양방향 메시지 생성 완료 · 거래 방향 및 환율을 확인하세요.';
 }
-function resetSpotMarDate() {
-    $('smValueDate').value = businessDayShift(kstNow().date, 2);
+// KR public holidays for Spot Mar only; no external requests or API key.
+// Sources: KASI 2026 calendar; KASA 2027 almanac (2026-06-29); 2026 public holiday amendments.
+// Update this table when additional official holidays are announced.
+const spotMarKrHolidaysByYear = {
+    '2026': [
+        '01-01','02-16','02-17','02-18','03-01','03-02','05-01','05-05',
+        '05-24','05-25','06-03','06-06','07-17','08-15','08-17',
+        '09-24','09-25','09-26','10-03','10-05','10-09','12-25'
+    ],
+    '2027': [
+        '01-01','02-06','02-07','02-08','02-09','03-01','05-01','05-03','05-05',
+        '05-13','06-06','07-17','07-19','08-15','08-16','09-14','09-15','09-16',
+        '10-03','10-04','10-09','10-11','12-25','12-27'
+    ]
+};
+const spotMarKrHolidayDates = new Set(Object.entries(spotMarKrHolidaysByYear)
+    .flatMap(([year, dates]) => dates.map(date => year + '-' + date)));
+function spotMarKrBusinessDayShift(date, days) {
+    const dt = new Date(date + 'T12:00:00Z');
+    if (!Number.isFinite(dt.getTime()) || !Number.isInteger(days)) return null;
+    let remaining = Math.abs(days);
+    while (remaining > 0) {
+        dt.setUTCDate(dt.getUTCDate() + (days < 0 ? -1 : 1));
+        const key = dt.toISOString().slice(0, 10);
+        if (!Object.hasOwn(spotMarKrHolidaysByYear, key.slice(0, 4))) return null;
+        if (dt.getUTCDay() !== 0 && dt.getUTCDay() !== 6 && !spotMarKrHolidayDates.has(key)) remaining--;
+    }
+    return dt.toISOString().slice(0, 10);
 }
-resetSpotMarDate();
+const spotMarDateHint = Array.from(document.querySelectorAll('#spotMar .hint'))
+    .find(el => el.textContent.includes('한국 시간 기준 T+2'));
+function updateSpotMarDateHint() {
+    if (!spotMarDateHint) return;
+    const date = value('smValueDate');
+    const supported = date && Object.hasOwn(spotMarKrHolidaysByYear, date.slice(0,4));
+    const weekday = date ? new Date(date + 'T12:00:00Z').getUTCDay() : null;
+    const warning = !date
+        ? '자동 계산 범위(2026~2027년)를 벗어났거나 날짜가 비어 있습니다. 결제일을 직접 입력하세요.'
+        : !supported
+            ? '이 연도의 공휴일 데이터가 없습니다. 결제일을 직접 확인하세요.'
+            : spotMarKrHolidayDates.has(date) || weekday === 0 || weekday === 6
+                ? '주의: 선택한 결제일은 한국 공휴일 또는 주말입니다. 결제일을 확인하세요.'
+                : '';
+    spotMarDateHint.textContent = '한국 시간 매일 07:00 갱신 · 기준일 ' + spotMarRefreshDay() + ' · T+2 (주말 및 한국 공휴일 제외, 2026~2027년 데이터). 오전 7시 전에는 전날 기준이며, 직접 지정한 날짜는 다음 갱신 시 초기화됩니다. 미국 휴일·추가 지정 휴일 및 금융기관 별도 휴무일은 직접 확인하세요.' + (warning ? ' ' + warning : '');
+}
+// The Spot Mar operating day rolls at 07:00 KST, not at midnight.
+// KST = UTC+09:00; shifting UTC by two hours makes midnight correspond to 07:00 KST.
+const spotMarDayMs = 24 * 60 * 60 * 1000;
+function spotMarRefreshDay(nowMs = Date.now()) {
+    return new Date(nowMs + 2 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+function nextSpotMarRefreshMs(nowMs = Date.now()) {
+    const dayStart = Date.parse(spotMarRefreshDay(nowMs) + 'T07:00:00+09:00');
+    return dayStart + spotMarDayMs;
+}
+function resetSpotMarDate(day = spotMarRefreshDay()) {
+    $('smValueDate').value = spotMarKrBusinessDayShift(day, 2) || '';
+    updateSpotMarDateHint();
+}
+let spotMarLastRefreshDay = spotMarRefreshDay();
+let spotMarRefreshTimer;
+resetSpotMarDate(spotMarLastRefreshDay);
+
+function checkSpotMarDailyRefresh() {
+    const currentDay = spotMarRefreshDay();
+    if (currentDay === spotMarLastRefreshDay) return false;
+    spotMarLastRefreshDay = currentDay;
+    resetSpotMarDate(currentDay);
+    // Keep typed trade inputs, but invalidate old messages so a previous-day
+    // trade cannot be copied with a newly updated settlement date by accident.
+    resetSpotMarOutput(value('smValueDate')
+        ? '07:00 KST 결제일 자동 갱신 완료. 거래 내용을 다시 확인한 뒤 메시지를 생성하세요.'
+        : '07:00 KST 갱신: 해당 연도 공휴일 데이터가 없습니다. 결제일을 직접 입력하세요.');
+    return true;
+}
+function scheduleSpotMarDailyRefresh() {
+    clearTimeout(spotMarRefreshTimer);
+    checkSpotMarDailyRefresh();
+    const delay = Math.max(50, nextSpotMarRefreshMs() - Date.now());
+    spotMarRefreshTimer = setTimeout(scheduleSpotMarDailyRefresh, delay);
+}
+scheduleSpotMarDailyRefresh();
+window.addEventListener('focus', scheduleSpotMarDailyRefresh);
+window.addEventListener('pageshow', scheduleSpotMarDailyRefresh);
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') scheduleSpotMarDailyRefresh();
+});
 $('smResetDate').addEventListener('click',()=>{resetSpotMarDate();makeSpotMar();});
 ['smPaste','smBaseRate','smValueDate'].forEach(id=>$(id).addEventListener('input',makeSpotMar));
+$('smValueDate').addEventListener('input', updateSpotMarDateHint);
 $('smGenerate').addEventListener('click',makeSpotMar);
 $('smCopyBuy').addEventListener('click',()=>{if($('smFinalRate').value)copy('smBuyOutput');});
 $('smCopySell').addEventListener('click',()=>{if($('smFinalRate').value)copy('smSellOutput');});
