@@ -1144,7 +1144,10 @@ function fillTicketFromSheet() {
     const sbFee = parsePrice(c(12)), bsFee = parsePrice(c(14));
     const side = value('tSide').toUpperCase(), fee = side === 'B/S' ? bsFee : sbFee, oppositeFee = side === 'B/S' ? sbFee : bsFee;
     const aName = c(3).replace(/^\*/, '').trim(), bName = c(4).replace(/^\*/, '').trim();
-    const currencyFor = (name, v) => /\bSSBT\b|STATE\s*STREET|스테이트스트리트/i.test(name) ? 'USD' : v !== null && v > 0 && v < 10000 ? 'USD' : 'KRW';
+    const currencyFor = (name) =>
+        /\bSSBT\b|STATE\s*STREET|스테이트스트리트/i.test(name)
+            ? 'USD'
+            : 'KRW';
     const mapping = { tTenor: tenor, tPoint: point === null ? '' : String(point), tA: aName, tB: bName, tAmount: amount === null ? '' : String(amount), tNear: near === null ? '' : c(7).trim().replace(/,/g, ''), tFar: far === null ? '' : c(8).trim().replace(/,/g, ''), tFee: fee === null ? '' : String(fee), tOppositeFee: oppositeFee === null ? '' : String(oppositeFee), tFeeCurrency: currencyFor(aName, fee), tOppositeFeeCurrency: currencyFor(bName, oppositeFee), tStart: start, tEnd: end };
     for (const [id, v] of Object.entries(mapping))
         $(id).value = v;
